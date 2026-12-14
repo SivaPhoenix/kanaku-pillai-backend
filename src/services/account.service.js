@@ -109,7 +109,9 @@ async function buildAllDtos(userId, { asOfMonth } = {}) {
     userRepository.findById(userId),
     // Current view excludes future-dated entries; historical view ends at the selected local month-end.
     asOfMonth
-      ? transactionRepository.aggregateAccountFlows(userId, { untilLocalDate: monthRange(asOfMonth).to })
+      ? transactionRepository.aggregateAccountFlows(userId, {
+          untilLocalDate: monthRange(asOfMonth).to,
+        })
       : transactionRepository.aggregateAccountFlows(userId, { until: new Date() }),
   ]);
   const balances = computeBalances(accounts, flows);
