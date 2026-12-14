@@ -98,6 +98,12 @@ function baseDto(account) {
 
 // Every DTO of the user's accounts (archived included); balances always use all accounts for the debit-card roll-up.
 async function buildAllDtos(userId, { asOfMonth } = {}) {
+  if (asOfMonth) {
+    const user = await userRepository.findById(userId);
+    if (asOfMonth >= currentMonthIn(user.settings.tzid)) {
+      throw invalid("asOfMonth", "must be a completed month");
+    }
+  }
   const [accounts, user, flows] = await Promise.all([
     accountRepository.listByUser(userId, { includeArchived: true }),
     userRepository.findById(userId),
