@@ -9,7 +9,7 @@ import { computeBalances, summarize } from "../utils/balances.js";
 import { toTransactionDto } from "../utils/dto.js";
 import { percentOf } from "../utils/money.js";
 import { isDuplicateKeyError, withTransaction } from "../utils/transaction.js";
-import { addMonthsClamped, currentMonthIn, todayIn } from "../utils/time.js";
+import { addMonthsClamped, currentMonthIn, monthRange, todayIn } from "../utils/time.js";
 
 const CREDIT_ONLY_FIELDS = ["creditLimitMinor", "statementDay", "dueDay"];
 const EDITABLE_FIELDS = [
@@ -97,12 +97,14 @@ function baseDto(account) {
 }
 
 // Every DTO of the user's accounts (archived included); balances always use all accounts for the debit-card roll-up.
-async function buildAllDtos(userId) {
+async function buildAllDtos(userId, { asOfMonth } = {}) {
   const [accounts, user, flows] = await Promise.all([
     accountRepository.listByUser(userId, { includeArchived: true }),
     userRepository.findById(userId),
-    // Balances are "as of now": future-dated entries (later instalments, post-dated items) don't count yet.
-    transactionRepository.aggregateAccountFlows(userId, { until: new Date() }),
+    // Current view excludes future-dated entries; historical view ends at the selected local month-end.
+    asOfMonth
+      ? transactionRepository.aggregateAccountFlows(userId, { untilLocalDate: monthRange(asOfMonth).to })
+      : transactionRepository.aggregateAccountFlows(userId, { until: new Date() }),
   ]);
   const balances = computeBalances(accounts, flows);
   const tzid = user.settings.tzid;
@@ -113,7 +115,17 @@ async function buildAllDtos(userId) {
       const balance = balances.get(String(account._id));
       const extra =
         account.type === "credit_card"
-          ? await creditCardFields(userId, account, balance.owedMinor, context)
+          ? asOfMonth
+            ? {
+                owedMinor: balance.owedMinor,
+                limitUsedPct: account.creditLimitMinor
+                  ? percentOf(Math.max(balance.owedMinor, 0), account.creditLimitMinor)
+                  : null,
+                statementMinor: null,
+                lastStatementDate: null,
+                dueDate: null,
+              }
+            : await creditCardFields(userId, account, balance.owedMinor, context)
           : balance;
       return { ...baseDto(account), ...extra };
     }),
@@ -126,13 +138,13 @@ async function dtoOf(userId, accountId) {
   return dtos.find((dto) => dto.id === String(accountId));
 }
 
-export async function listAccounts(userId, { includeArchived }) {
-  const { dtos } = await buildAllDtos(userId);
+export async function listAccounts(userId, { includeArchived, asOfMonth }) {
+  const { dtos } = await buildAllDtos(userId, { asOfMonth });
   return includeArchived ? dtos : dtos.filter((dto) => !dto.archived);
 }
 
-export async function getSummary(userId) {
-  const { accounts, balances } = await buildAllDtos(userId);
+export async function getSummary(userId, { asOfMonth } = {}) {
+  const { accounts, balances } = await buildAllDtos(userId, { asOfMonth });
   return summarize(accounts, balances);
 }
 
