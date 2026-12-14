@@ -40,7 +40,11 @@ export const updateAccountBody = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field" });
 
-export const listAccountsQuery = z.object({ includeArchived: booleanQuery }).strict();
+export const listAccountsQuery = z
+  .object({ includeArchived: booleanQuery, asOfMonth: month.optional() })
+  .strict();
+
+export const accountSummaryQuery = z.object({ asOfMonth: month.optional() }).strict();
 
 export const getAccountQuery = z.object({ month: month.optional() }).strict();
 

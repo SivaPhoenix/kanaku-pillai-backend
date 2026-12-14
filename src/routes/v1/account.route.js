@@ -5,6 +5,7 @@ import { writeRateLimit } from "../../middleware/rate-limit.js";
 import { validate } from "../../middleware/validate.js";
 import {
   accountIdParams,
+  accountSummaryQuery,
   createAccountBody,
   getAccountQuery,
   listAccountsQuery,
@@ -17,7 +18,7 @@ export const accountRouter = Router();
 accountRouter.use(requireAuth, writeRateLimit);
 
 accountRouter.get("/", validate({ query: listAccountsQuery }), accountController.list);
-accountRouter.get("/summary", accountController.summary);
+accountRouter.get("/summary", validate({ query: accountSummaryQuery }), accountController.summary);
 accountRouter.put("/order", validate({ body: orderAccountsBody }), accountController.reorder);
 accountRouter.post("/", validate({ body: createAccountBody }), accountController.create);
 accountRouter.get(

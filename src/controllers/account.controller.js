@@ -7,7 +7,7 @@ export async function list(req, res) {
 }
 
 export async function summary(req, res) {
-  ok(res, HTTP_STATUS.OK, await accountService.getSummary(req.user.id));
+  ok(res, HTTP_STATUS.OK, await accountService.getSummary(req.user.id, req.validated.query));
 }
 
 export async function create(req, res) {
