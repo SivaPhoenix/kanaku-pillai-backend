@@ -31,7 +31,11 @@ accountRouter.patch(
   validate({ params: accountIdParams, body: updateAccountBody }),
   accountController.update,
 );
-accountRouter.post("/:id/archive", validate({ params: accountIdParams }), accountController.archive);
+accountRouter.post(
+  "/:id/archive",
+  validate({ params: accountIdParams }),
+  accountController.archive,
+);
 accountRouter.post(
   "/:id/unarchive",
   validate({ params: accountIdParams }),

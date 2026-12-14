@@ -25,7 +25,11 @@ export async function update(req, res) {
 }
 
 export async function archive(req, res) {
-  ok(res, HTTP_STATUS.OK, await accountService.archiveAccount(req.user.id, req.validated.params.id));
+  ok(
+    res,
+    HTTP_STATUS.OK,
+    await accountService.archiveAccount(req.user.id, req.validated.params.id),
+  );
 }
 
 export async function unarchive(req, res) {
@@ -50,5 +54,9 @@ export async function remove(req, res) {
 }
 
 export async function reorder(req, res) {
-  ok(res, HTTP_STATUS.OK, await accountService.reorderAccounts(req.user.id, req.validated.body.ids));
+  ok(
+    res,
+    HTTP_STATUS.OK,
+    await accountService.reorderAccounts(req.user.id, req.validated.body.ids),
+  );
 }
