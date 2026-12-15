@@ -53,4 +53,4 @@ If the start fails with `querySrv ECONNREFUSED`, Node's DNS cannot resolve the A
 ## Related repos
 
 - [kanaku-pillai-web](https://github.com/SivaPhoenix/kanaku-pillai-web): React + Vite + Tailwind web app
-- [kanaku-pillai-app](https://github.com/SivaPhoenix/kanaku-pillai-app): Expo + NativeWind mobile app
+- kanaku-pillai-app: Expo + NativeWind mobile app (private, in progress)
